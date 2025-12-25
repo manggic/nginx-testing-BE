@@ -1,12 +1,16 @@
 name: Deploy Backend
+
 on:
   push:
     branches: [ main ]
+
 jobs:
   deploy:
-    runs-with: ubuntu-latest
+    runs-on: ubuntu-latest  # FIXED: Required property
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
       - name: Copy to AWS
         uses: appleboy/scp-action@master
         with:
@@ -14,7 +18,8 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           source: "./"
-          target: "/home/ubuntu/nginx-testing-BE"
+          target: "/home/ubuntu/backend"
+
       - name: Restart PM2
         uses: appleboy/ssh-action@master
         with:
@@ -22,6 +27,6 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd /home/ubuntu/nginx-testing-BE
+            cd /home/ubuntu/backend
             npm install
             pm2 restart all
